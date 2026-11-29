@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { getVotePool } from "@/lib/server/vote-db";
-import { readRecuento, saveRecuento } from "@/lib/server/recuento";
+import { saveRecuento } from "@/lib/server/recuento";
+import { readLatestRecuento, refreshOfficialRecuento } from "@/lib/server/official-results";
 import { parseRecuento, publicRecuento } from "@/lib/election-night";
 
 export const runtime = "nodejs";
@@ -15,7 +16,8 @@ export async function GET() {
   const configured = hasDb() && (process.env.RECUENTO_ADMIN_TOKEN?.length ?? 0) >= 32;
   try {
     if (!cache || Date.now() - cache.at > CACHE_MS) {
-      const payload = hasDb() ? await readRecuento(getVotePool()) : null;
+      await refreshOfficialRecuento().catch(() => {});
+      const payload = await readLatestRecuento();
       cache = { at: Date.now(), body: publicRecuento(payload, configured) };
     }
     return Response.json(cache.body, { headers: { "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30" } });

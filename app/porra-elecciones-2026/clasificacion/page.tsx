@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { PorraTodos } from "@/components/PorraTodos";
-import { PORRA_PATH, PORRA_RANKING_PATH } from "@/lib/porra";
+import { PORRA_PATH, PORRA_RANKING_PATH, isPorraOpen } from "@/lib/porra";
+import { PACTO_PATH } from "@/lib/pactometro";
 import { breadcrumbLd } from "@/lib/seo";
 
 const TITLE = "Clasificación de la porra de las elecciones 2026: la porra de cada participante";
@@ -30,8 +31,11 @@ export default function Page() {
         <div className="eyebrow">LA PORRA DEL HEMICICLO · CLASIFICACIÓN</div>
         <h1>La porra de cada participante</h1>
         <p className="lead">
-          Todas las porras apuntadas con su hemiciclo. Con el recuento oficial, ordenadas de quien más se acerca a quien menos.{" "}
-          <Link href={PORRA_PATH}>Haz o cambia la tuya</Link>.
+          {isPorraOpen() ? (
+            <>Todas las porras apuntadas con su hemiciclo. Con el recuento oficial, ordenadas de quien más se acerca a quien menos. <Link href={PORRA_PATH}>Haz o cambia la tuya</Link>.</>
+          ) : (
+            <>La porra está cerrada desde las 20:00. La lista de cada participante se abre a las 21:00, cuando acaba la veda. Mientras, <Link href={PACTO_PATH}>abre el pactómetro</Link>.</>
+          )}
         </p>
         <PorraTodos />
         <p className="lead" style={{ fontSize: 12, marginTop: 24 }}>

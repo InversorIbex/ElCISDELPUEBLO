@@ -162,7 +162,10 @@ export function PorraClasificacion({ code, onLoad }: { code: string | null; onLo
         <p className={styles.note}>La clasificación todavía no está abierta. Mientras tanto, guarda el enlace de tu porra.</p>
       )}
       {!state.open && !rankingOpen && (
-        <p className={styles.note}>Ya no se pueden apuntar porras.</p>
+        <p className={styles.note}>
+          La porra está cerrada desde las 20:00. La lista de cada participante se publica a las 21:00.{" "}
+          <Link href="/pactometro">Mientras, abre el pactómetro</Link>.
+        </p>
       )}
 
       {rankingOpen && state.myPosition && state.scored && (

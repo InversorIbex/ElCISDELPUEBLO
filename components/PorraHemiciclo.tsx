@@ -6,9 +6,10 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { PorraClasificacion } from "@/components/PorraClasificacion";
 import {
   MAJORITY, PORRA_PARTIES, PORRA_PATH, PORRA_RANKING_PATH, RESULT_2023, TOTAL_SEATS,
-  assigned, decodePrediction, emptyPrediction, encodePrediction, ranking, scorePrediction, summaryText,
+  assigned, decodePrediction, emptyPrediction, encodePrediction, isPorraOpen, ranking, scorePrediction, summaryText,
   type Prediction,
 } from "@/lib/porra";
+import { PACTO_PATH } from "@/lib/pactometro";
 import { SITE_URL } from "@/lib/seo";
 import { recuentoAsPrediction, type RecuentoPublic } from "@/lib/election-night";
 import styles from "./PorraHemiciclo.module.css";
@@ -68,15 +69,21 @@ export function PorraHemiciclo({ headingLevel = 2, initial = null, showPageLink 
   const score = actual && complete ? scorePrediction(p, actual) : null;
 
   const Heading = headingLevel === 1 ? "h1" : "h2";
+  const closed = !isPorraOpen();
   return (
     <section className={styles.shell} id="porra" aria-labelledby="porra-title">
       <div className={styles.head}>
         <div>
           <div className="eyebrow"><span className="dot" /> LA PORRA DEL HEMICICLO · ELECCIONES GENERALES 29-N</div>
-          <Heading id="porra-title" className={styles.title}>¿Cómo quedará el Congreso? <em>Haz tu porra.</em></Heading>
+          <Heading id="porra-title" className={styles.title}>
+            {closed ? <>La porra <em>está cerrada.</em></> : <>¿Cómo quedará el Congreso? <em>Haz tu porra.</em></>}
+          </Heading>
           <p className={styles.lead}>
-            Reparte los 350 escaños como crees que saldrán el domingo. Compártelo y, a partir de las 21:00 del 29-N,
-            compáralo con el recuento oficial.
+            {closed ? (
+              <>Desde las 20:00 ya no se apuntan porras. La lista de cada participante se publica a las 21:00, cuando cierran los colegios de Canarias. Mientras, reparte escaños en el <Link href={PACTO_PATH}>pactómetro</Link>.</>
+            ) : (
+              <>Reparte los 350 escaños como crees que saldrán el domingo. Compártelo y, a partir de las 21:00 del 29-N, compáralo con el recuento oficial.</>
+            )}
           </p>
         </div>
         <div className={styles.headLinks}>

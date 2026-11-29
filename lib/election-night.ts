@@ -11,7 +11,7 @@ import { BLACKOUT_END } from "./electoral-blackout.ts";
 import { PORRA_PARTIES, TOTAL_SEATS } from "./porra.ts";
 
 export const NIGHT_PATH = "/noche-electoral";
-export const RESULTS_SOURCE = { name: "Ministerio del Interior · Infoelectoral", url: "https://www.infoelectoral.interior.gob.es/" };
+export const RESULTS_SOURCE = { name: "Ministerio del Interior", url: "https://resultados.29neleccionesgenerales.es/" };
 export const CENSUS_LOOKUP = { name: "Oficina del Censo Electoral (INE)", url: "https://www.ine.es/oficina_censo/" };
 
 /** Momentos clave en hora peninsular (noviembre: UTC+1). */
@@ -35,6 +35,8 @@ export type RecuentoPayload = {
   turnoutUpdates: { time: "14:00" | "18:00" | "20:00"; pct: number; pct2023: number | null }[];
   parties: RecuentoParty[];
   final: boolean;
+  /** Quién nos ha entregado este fichero. El alta manual del operador no lo trae. */
+  via?: "generales29n" | "interior" | "manual";
 };
 
 export type RecuentoPublic = {
@@ -46,6 +48,7 @@ export type RecuentoPublic = {
   turnout: number | null;
   turnoutUpdates: RecuentoPayload["turnoutUpdates"];
   parties: (RecuentoParty & { name: string; color: string })[];
+  via: RecuentoPayload["via"] | null;
 };
 
 const pct = (v: unknown) => v === null || v === undefined ? null
@@ -93,7 +96,7 @@ export function parseRecuento(input: unknown): RecuentoPayload {
 export function publicRecuento(payload: RecuentoPayload | null, configured: boolean, now = new Date()): RecuentoPublic {
   const empty: RecuentoPublic = {
     status: "waiting", configured, resultsFrom: BLACKOUT_END.toISOString(), updatedAt: null,
-    scrutinized: null, turnout: null, turnoutUpdates: [], parties: [],
+    scrutinized: null, turnout: null, turnoutUpdates: [], parties: [], via: null,
   };
   if (!payload) return empty;
   const open = now >= BLACKOUT_END;
@@ -113,6 +116,7 @@ export function publicRecuento(payload: RecuentoPayload | null, configured: bool
     turnout: payload.turnout,
     turnoutUpdates: payload.turnoutUpdates,
     parties,
+    via: payload.via ?? null,
   };
 }
 

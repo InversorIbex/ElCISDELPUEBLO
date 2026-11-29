@@ -11,9 +11,11 @@ export const KEYWORDS = [
   // Noche electoral y resultados (búsquedas del 28 y 29-N; actualizadas el 2026-11-28).
   "resultados elecciones generales 2026", "resultados elecciones 29 noviembre", "resultados elecciones 29N",
   "elecciones generales 2026 en directo", "recuento elecciones en directo", "escrutinio elecciones generales",
+  "última hora elecciones 29N", "elecciones generales 2026 última hora", "participación elecciones 14:00", "participación elecciones 18:00",
   "noche electoral", "elecciones mañana", "elecciones domingo 29 noviembre", "a qué hora cierran los colegios electorales",
   "a qué hora se saben los resultados de las elecciones", "quién ha ganado las elecciones", "quién ganará las elecciones", "participación elecciones 2026",
   "mayoría absoluta 176", "escaños Congreso 2026", "hemiciclo", "D'Hondt",
+  "pactómetro elecciones 2026", "pactómetro congreso", "mayoría izquierda derecha",
   // Porra y predicción.
   "porra elecciones", "porra elecciones generales 2026", "clasificación porra elecciones", "predicción elecciones 2026", "pronóstico elecciones",
   // Herramientas de la jornada de reflexión.
