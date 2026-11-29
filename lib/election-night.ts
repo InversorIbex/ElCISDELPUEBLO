@@ -11,7 +11,7 @@ import { BLACKOUT_END } from "./electoral-blackout.ts";
 import { PORRA_PARTIES, TOTAL_SEATS } from "./porra.ts";
 
 export const NIGHT_PATH = "/noche-electoral";
-export const RESULTS_SOURCE = { name: "Ministerio del Interior · Infoelectoral", url: "https://www.infoelectoral.interior.gob.es/" };
+export const RESULTS_SOURCE = { name: "Ministerio del Interior", url: "https://resultados.29neleccionesgenerales.es/" };
 export const CENSUS_LOOKUP = { name: "Oficina del Censo Electoral (INE)", url: "https://www.ine.es/oficina_censo/" };
 
 /** Momentos clave en hora peninsular (noviembre: UTC+1). */
@@ -36,7 +36,7 @@ export type RecuentoPayload = {
   parties: RecuentoParty[];
   final: boolean;
   /** Quién nos ha entregado este fichero. El alta manual del operador no lo trae. */
-  via?: "generales29n" | "manual";
+  via?: "generales29n" | "interior" | "manual";
 };
 
 export type RecuentoPublic = {

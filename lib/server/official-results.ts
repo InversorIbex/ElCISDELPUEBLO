@@ -1,48 +1,62 @@
 import { getVotePool } from "./vote-db.ts";
 import { readRecuento, saveRecuento } from "./recuento.ts";
 import type { RecuentoPayload } from "../election-night.ts";
-import { OFFICIAL_MANIFEST, inResultsWindow, scopeToRecuento } from "../official-results.ts";
+import {
+  INTERIOR_CATALOG_URL, INTERIOR_HOME_URL, inResultsWindow, interiorHomeToRecuento, type InteriorPartyName,
+} from "../official-results.ts";
 
 const hasDb = () => /^postgres(?:ql)?:\/\//.test(process.env.VOTE_DATABASE_URL ?? "");
-
-type Manifest = { seq?: unknown; phase?: unknown; embargo?: unknown; counted_pct?: unknown; base?: unknown };
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 let memory: RecuentoPayload | null = null;
+let names: Record<string, InteriorPartyName> | null = null;
 let lastAttempt = 0;
-let lastSeq: unknown = undefined;
+let lastStamp = "";
 let inflight: Promise<void> | null = null;
 let lastError: string | null = null;
 
-async function getJson(url: string, key: string): Promise<unknown> {
+async function getJson(url: string): Promise<unknown> {
   const res = await fetch(url, {
-    headers: { accept: "application/json", "x-api-key": key, "user-agent": "laopiniondelpueblo.eu/recuento" },
+    headers: { accept: "application/json", "user-agent": UA },
     cache: "no-store",
-    signal: AbortSignal.timeout(8_000),
+    signal: AbortSignal.timeout(12_000),
   });
   if (!res.ok) throw new Error(`UPSTREAM_${res.status}`);
   return res.json();
 }
 
+function catalogNames(catalog: unknown): Record<string, InteriorPartyName> {
+  const elections = (catalog as { elecciones?: { eleccion?: number; convocatoria?: Record<string, { partidos?: Record<string, { siglas?: string; nombre?: string }> }> }[] }).elecciones ?? [];
+  const parties = elections.find((e) => e.eleccion === 2)?.convocatoria?.["11-26"]?.partidos ?? {};
+  const out: Record<string, InteriorPartyName> = {};
+  for (const [code, party] of Object.entries(parties)) {
+    if (party?.siglas && party?.nombre) out[code] = { siglas: party.siglas, nombre: party.nombre };
+  }
+  return out;
+}
+
 /**
- * Una lectura del manifiesto cada 10 segundos, como pide la API (su caché es de
- * 5 segundos: pedirla cada segundo no trae un escrutinio nuevo). Solo baja
- * `es.json` cuando cambia `seq`. Sin clave o fuera de la noche, no llama.
+ * Lee la web pública de resultados del Ministerio, sin clave. Una petición
+ * cada 10 segundos y solo desde el servidor. Fuera de la tarde-noche del
+ * 29-N no llama. Si el fichero nuevo viene a cero y ya teníamos escaños, se
+ * conserva el anterior.
  */
 export function refreshOfficialRecuento(now = new Date()): Promise<void> {
-  const key = process.env.GENERALES29N_API_KEY ?? "";
-  if (key.length < 8 || !inResultsWindow(now)) return Promise.resolve();
+  if (!inResultsWindow(now)) return Promise.resolve();
   if (inflight) return inflight;
   if (Date.now() - lastAttempt < 10_000) return Promise.resolve();
   lastAttempt = Date.now();
   inflight = (async () => {
-    const manifest = await getJson(OFFICIAL_MANIFEST, key) as Manifest;
-    if (manifest.seq === lastSeq && memory) return;
-    const rawBase = typeof manifest.base === "string" ? manifest.base : "";
-    if (!rawBase) throw new Error("NO_BASE");
-    const scope = await getJson(new URL("es.json", rawBase.endsWith("/") ? rawBase : `${rawBase}/`).href, key);
-    const payload = scopeToRecuento(scope, manifest);
+    const home = await getJson(INTERIOR_HOME_URL) as { escrutinio?: { envio?: unknown }; avances?: { envio?: unknown } };
+    names ??= catalogNames(await getJson(INTERIOR_CATALOG_URL));
+    if (!Object.keys(names).length) throw new Error("NO_CATALOG");
+    const stamp = `${home.escrutinio?.envio ?? ""}|${home.avances?.envio ?? ""}`;
+    if (stamp === lastStamp && memory) return;
+    const payload = interiorHomeToRecuento(home, names);
+    const hadSeats = memory?.parties.some((p) => p.seats > 0) ?? false;
+    if (hadSeats && payload.parties.every((p) => p.seats === 0) && (payload.scrutinized ?? 0) === 0) return;
     memory = payload;
-    lastSeq = manifest.seq;
+    lastStamp = stamp;
     lastError = null;
     if (hasDb()) await saveRecuento(getVotePool(), payload);
   })().catch((e: unknown) => {
@@ -58,7 +72,7 @@ export function rememberedRecuento() {
 }
 
 export function officialRefreshStatus() {
-  return { at: lastAttempt ? new Date(lastAttempt).toISOString() : null, seq: lastSeq ?? null, error: lastError };
+  return { at: lastAttempt ? new Date(lastAttempt).toISOString() : null, seq: lastStamp || null, error: lastError };
 }
 
 /** Lo último guardado: base de datos si responde, y si no la copia en memoria de esta instancia. */

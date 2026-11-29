@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { newsWindowOpen, parseRss, selectHeadlines } from "../lib/news.ts";
-import { inResultsWindow, scopeToRecuento } from "../lib/official-results.ts";
+import { idForLabel, inResultsWindow, interiorHomeToRecuento, scopeToRecuento } from "../lib/official-results.ts";
 
 const RSS = `<?xml version="1.0"?>
 <rss><channel>
@@ -61,6 +61,46 @@ test("recuento oficial: PSC entra en el PSOE, Compromís en Otros, y el 100 % pu
   assert.equal(byId.VOX.seats, 48);
   assert.equal(live.final, true);
   assert.equal(live.scrutinized, 100);
+});
+
+test("recuento del Ministerio: la web pública, sin clave, agrupa PSC en el PSOE y no publica ceros", () => {
+  const names = {
+    "7": { siglas: "PP", nombre: "PARTIDO POPULAR" },
+    "1": { siglas: "PSOE", nombre: "PARTIDO SOCIALISTA OBRERO ESPAÑOL" },
+    "41": { siglas: "PSC", nombre: "PARTIT DELS SOCIALISTES DE CATALUNYA (PSC-PSOE)" },
+    "67": { siglas: "UPN-PP", nombre: "UNIÓN DEL PUEBLO NAVARRO EN COALICIÓN CON EL PARTIDO POPULAR" },
+  };
+  const empty = interiorHomeToRecuento({
+    escrutinio: { participacion: { pro: 0 }, porcMesasEscrutadas: { pro: 0 }, votosValidos: { pro: 0 }, partidos: [{ codigo: "7", cargos: { pro: 0 }, votos: { pro: 0 }, porcentaje: { pro: 0 } }] },
+    avances: { avances: [{ hora: "14:00", participacion: { pro: 0 }, avancesAnt: [{ participacion: { pro: 40.48 } }] }] },
+  }, names);
+  assert.deepEqual(empty.parties, []);
+  assert.equal(empty.turnout, null);
+  assert.deepEqual(empty.turnoutUpdates, []);
+  assert.equal(empty.via, "interior");
+
+  const live = interiorHomeToRecuento({
+    escrutinio: {
+      participacion: { pro: 70 },
+      porcMesasEscrutadas: { pro: 100 },
+      votosValidos: { pro: 1000 },
+      partidos: [
+        { codigo: "7", cargos: { pro: 170 }, votos: { pro: 400 }, porcentaje: { pro: 40 } },
+        { codigo: "1", cargos: { pro: 100 }, votos: { pro: 300 }, porcentaje: { pro: 30 } },
+        { codigo: "41", cargos: { pro: 20 }, votos: { pro: 100 }, porcentaje: { pro: 10 } },
+        { codigo: "67", cargos: { pro: 1 }, votos: { pro: 20 }, porcentaje: { pro: 2 } },
+      ],
+    },
+    avances: { avances: [{ hora: "14:00", participacion: { pro: 41.2 }, avancesAnt: [{ participacion: { pro: 40.48 } }] }] },
+  }, names);
+  const byId = Object.fromEntries(live.parties.map((p) => [p.id, p]));
+  assert.equal(byId.PSOE.seats, 120);
+  assert.equal(byId.PSOE.votesPct, 40);
+  assert.equal(byId.PP.seats, 170);
+  assert.equal(byId.UPN.seats, 1);
+  assert.equal(live.final, false);
+  assert.equal(live.turnoutUpdates[0].pct2023, 40.48);
+  assert.equal(idForLabel("COMPROMÍS PODEMOS"), "OTROS");
 });
 
 test("recuento oficial: la ventana de lectura es la tarde y la noche del 29-N", () => {
