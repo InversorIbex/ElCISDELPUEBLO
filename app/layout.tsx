@@ -9,11 +9,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: {
-    default: "Elecciones generales 2026: porra, resultados en directo y tu papeleta del 29-N · El Pueblo Opina",
+    default: "Elecciones 29-N en directo: última hora y recuento oficial · El Pueblo Opina",
     template: "%s · El Pueblo Opina",
   },
   description:
-    "Elecciones generales del 29 de noviembre de 2026: haz tu porra del Congreso, descubre cuánto vale tu voto, mira tu papeleta y sigue el recuento en directo desde las 21:00. Candidaturas oficiales en las 52 circunscripciones.",
+    "Jornada electoral del 29 de noviembre de 2026: última hora hasta las 20:00 y, desde las 21:00, escaños y escrutinio del Ministerio del Interior. El sondeo ciudadano es voluntario, no representativo, y no se publica hasta el cierre de los colegios.",
   keywords: KEYWORDS,
   alternates: { canonical: "/", languages: { "es-ES": "/" } },
   openGraph: {
@@ -21,13 +21,13 @@ export const metadata: Metadata = {
     locale: "es_ES",
     url: "/",
     siteName: SITE_NAME,
-    title: "Haz tu porra del 29-N: ¿cómo quedará el Congreso?",
-    description: "Reparte los 350 escaños, compártelo y compáralo con el recuento oficial en directo. Cuánto vale tu voto, tu papeleta y la brújula electoral.",
+    title: "Elecciones 29-N en directo: última hora y recuento de escaños",
+    description: "Última hora de la jornada electoral y, desde las 21:00, el escrutinio oficial. Porra, papeleta y cuánto vale tu voto.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Haz tu porra del 29-N · El Pueblo Opina",
-    description: "Porra del Congreso, cuánto vale tu voto, tu papeleta y el recuento en directo de las elecciones generales 2026.",
+    title: "Elecciones 29-N en directo · El Pueblo Opina",
+    description: "Última hora hasta las 20:00 y recuento oficial de escaños desde las 21:00. Sondeo ciudadano voluntario y no representativo.",
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   verification: {
@@ -68,6 +68,7 @@ export default function Layout({
           </Link>
           <nav aria-label="Navegación principal">
             <Link href="/">Inicio</Link>
+            <Link href="/actualidad">Última hora</Link>
             <Link href="/porra-elecciones-2026">Porra 29-N</Link>
             <Link href="/noche-electoral">Recuento en directo</Link>
             <Link href="/cuanto-vale-mi-voto">Tu voto</Link>
@@ -88,6 +89,12 @@ export default function Layout({
             </Link>
             <div>
               <Link href="/metodologia">Metodología y transparencia ↗</Link>
+              <p>
+                <Link href="/actualidad">Última hora del 29-N ↗</Link>
+              </p>
+              <p>
+                <Link href="/noche-electoral">Resultados elecciones 2026 en directo ↗</Link>
+              </p>
               <p>
                 <Link href="/encuesta-elecciones-generales-2026">Encuesta elecciones generales 2026 ↗</Link>
               </p>

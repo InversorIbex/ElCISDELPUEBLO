@@ -34,7 +34,7 @@ export function NocheElectoral({ headingLevel = 2, full = false }: { headingLeve
       .then((d) => { if (alive && d) setData(d as RecuentoPublic); })
       .catch(() => {});
     void load();
-    const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 30_000);
+    const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 5_000);
     return () => { alive = false; clearInterval(t); };
   }, []);
 
@@ -96,8 +96,13 @@ export function NocheElectoral({ headingLevel = 2, full = false }: { headingLeve
               </tbody>
             </table>
             <p className={styles.small}>
-              Fuente: escrutinio provisional, <a href={RESULTS_SOURCE.url} target="_blank" rel="noopener noreferrer">{RESULTS_SOURCE.name}</a>.
+              {data!.via === "generales29n" ? (
+                <>Fuente: Ministerio del Interior. Datos: <a href="https://generales29n.com" target="_blank" rel="noopener noreferrer">Elecciones Generales 29N</a> (<a href="https://colorvivo.com" target="_blank" rel="noopener noreferrer">Color Vivo</a>).</>
+              ) : (
+                <>Fuente: escrutinio provisional, <a href={RESULTS_SOURCE.url} target="_blank" rel="noopener noreferrer">{RESULTS_SOURCE.name}</a>.</>
+              )}
               {data!.updatedAt && <> Actualizado a las {new Date(data!.updatedAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}.</>}
+              {" "}El fichero oficial no cambia cada segundo: lo leemos cada 10 segundos y esta página lo muestra cada 5.
             </p>
             <Link className="button" href={PORRA_PATH}>¿Cuántos puntos saca tu porra? <span>↗</span></Link>
           </div>

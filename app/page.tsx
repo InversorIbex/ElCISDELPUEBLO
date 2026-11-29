@@ -6,18 +6,23 @@ import Link from "next/link";
 import { EmptyState } from "@/components/EmptyState";
 import { isLiveVoteConfigured } from "@/lib/server/live-vote-configuration";
 import { PorraHemiciclo } from "@/components/PorraHemiciclo";
+import { Actualidad } from "@/components/Actualidad";
+import { BLACKOUT_END } from "@/lib/electoral-blackout";
 import { VoteWeight } from "@/components/VoteWeight";
 import { Papeleta } from "@/components/Papeleta";
 import { NocheElectoral } from "@/components/NocheElectoral";
 import { BrujulaTeaser } from "@/components/Brujula";
 export default function Home() {
   const voteOpen = isLiveVoteConfigured();
+  const recountFirst = Date.now() >= BLACKOUT_END.getTime();
   return (
     <>
-      <PorraHemiciclo />
+      {recountFirst && <NocheElectoral />}
+      <Actualidad />
+      {!recountFirst && <PorraHemiciclo />}
       <VoteWeight />
       <Papeleta />
-      <NocheElectoral />
+      {!recountFirst && <NocheElectoral />}
       <BrujulaTeaser />
       <section className="hero">
         <div className="eyebrow">
