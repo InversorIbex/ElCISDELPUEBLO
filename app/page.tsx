@@ -6,6 +6,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/EmptyState";
 import { isLiveVoteConfigured } from "@/lib/server/live-vote-configuration";
 import { PorraHemiciclo } from "@/components/PorraHemiciclo";
+import { Pactometro } from "@/components/Pactometro";
 import { Actualidad } from "@/components/Actualidad";
 import { BLACKOUT_END } from "@/lib/electoral-blackout";
 import { VoteWeight } from "@/components/VoteWeight";
@@ -20,6 +21,7 @@ export default function Home() {
       {recountFirst && <NocheElectoral />}
       <Actualidad />
       {!recountFirst && <PorraHemiciclo />}
+      <Pactometro />
       <VoteWeight />
       <Papeleta />
       {!recountFirst && <NocheElectoral />}

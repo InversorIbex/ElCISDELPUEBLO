@@ -3,11 +3,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { hemicyclePoints } from "@/lib/parliament";
 import { PORRA_PARTIES, PORRA_PATH, TOTAL_SEATS, decodePrediction, ranking as seatsOf } from "@/lib/porra";
+import { PACTO_PATH } from "@/lib/pactometro";
 import styles from "./PorraTodos.module.css";
 
 type Row = { position: number; alias: string; code: string; points: number | null; hits: number | null };
 type Data = {
-  enabled: boolean; rankingFrom: string; mine: { alias: string; code: string } | null;
+  enabled: boolean; open?: boolean; rankingFrom: string; mine: { alias: string; code: string } | null;
   recuentoStatus?: string | null; scrutinized?: number | null; scored?: boolean;
   ranking: Row[]; matches?: number; total: number; myPosition: Row | null;
 };
@@ -76,7 +77,9 @@ export function PorraTodos() {
         </p>
         {data.mine
           ? <p>Tu porra está apuntada como <strong>{data.mine.alias}</strong>. <Link href={`${PORRA_PATH}?p=${data.mine.code}`}>Ver la tuya</Link></p>
-          : <p><Link className="button" href={`${PORRA_PATH}#clasificacion`}>Apunta tu porra ↗</Link></p>}
+          : data.open === false
+            ? <p>La porra está cerrada desde las 20:00. <Link href={PACTO_PATH}>Mientras, abre el pactómetro</Link>.</p>
+            : <p><Link className="button" href={`${PORRA_PATH}#clasificacion`}>Apunta tu porra ↗</Link></p>}
       </div>
     );
   }

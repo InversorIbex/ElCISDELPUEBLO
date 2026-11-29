@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Hemicycle } from "@/components/Hemicycle";
 import { NIGHT_PATH, NIGHT_SCHEDULE, RESULTS_SOURCE, type RecuentoPublic } from "@/lib/election-night";
-import { MAJORITY, PORRA_PATH, TOTAL_SEATS } from "@/lib/porra";
+import { MAJORITY, PORRA_PATH, TOTAL_SEATS, isPorraOpen } from "@/lib/porra";
+import { PACTO_PATH } from "@/lib/pactometro";
 import styles from "./NocheElectoral.module.css";
 
 const START = new Date(NIGHT_SCHEDULE[4].at).getTime();
@@ -63,7 +64,7 @@ export function NocheElectoral({ headingLevel = 2, full = false }: { headingLeve
         <div className={styles.countdown} aria-live="off">
           <span>Empieza en</span>
           <strong suppressHydrationWarning>{now === null ? "—" : now >= START ? "unos instantes" : countdown(START - now)}</strong>
-          <Link className="button" href={PORRA_PATH}>Haz tu porra antes <span>↗</span></Link>
+          <Link className="button" href={isPorraOpen() ? PORRA_PATH : PACTO_PATH}>{isPorraOpen() ? "Haz tu porra antes" : "Abre el pactómetro"} <span>↗</span></Link>
         </div>
       )}
 

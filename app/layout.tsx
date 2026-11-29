@@ -5,6 +5,9 @@ import { isLiveVoteConfigured } from "@/lib/server/live-vote-configuration";
 import { LiveVotersCount } from "@/components/LiveResults";
 import { JsonLd } from "@/components/JsonLd";
 import { KEYWORDS, SITE_NAME, SITE_URL, electionEventLd, organizationLd, websiteLd } from "@/lib/seo";
+import { BLACKOUT_END } from "@/lib/electoral-blackout";
+import { PORRA_PATH, isPorraOpen } from "@/lib/porra";
+import { PACTO_PATH } from "@/lib/pactometro";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
@@ -40,6 +43,10 @@ export const metadata: Metadata = {
 export default function Layout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const recount = Date.now() >= BLACKOUT_END.getTime();
+  const porraOpen = isPorraOpen();
+  const ctaHref = recount ? "/noche-electoral" : porraOpen ? PORRA_PATH : PACTO_PATH;
+  const ctaLabel = recount ? "Recuento en directo" : porraOpen ? "Haz tu porra" : "Pactómetro";
   return (
     <html lang="es">
       <body>
@@ -70,6 +77,7 @@ export default function Layout({
             <Link href="/">Inicio</Link>
             <Link href="/actualidad">Última hora</Link>
             <Link href="/porra-elecciones-2026">Porra 29-N</Link>
+            <Link href="/pactometro">Pactómetro</Link>
             <Link href="/noche-electoral">Recuento en directo</Link>
             <Link href="/cuanto-vale-mi-voto">Tu voto</Link>
             <Link href="/mi-papeleta">Tu papeleta</Link>
@@ -77,8 +85,8 @@ export default function Layout({
             <Link href="/encuesta-elecciones-generales-2026">Encuesta 2026</Link>
             <Link href="/partidos">Partidos</Link>
           </nav>
-          <Link className="button small" href="/porra-elecciones-2026">
-            Haz tu porra <span>↗</span>
+          <Link className="button small" href={ctaHref}>
+            {ctaLabel} <span>↗</span>
           </Link>
         </header>
         <main id="contenido">{children}</main>
@@ -94,6 +102,9 @@ export default function Layout({
               </p>
               <p>
                 <Link href="/noche-electoral">Resultados elecciones 2026 en directo ↗</Link>
+              </p>
+              <p>
+                <Link href="/pactometro">Pactómetro: ¿suma la izquierda o la derecha? ↗</Link>
               </p>
               <p>
                 <Link href="/encuesta-elecciones-generales-2026">Encuesta elecciones generales 2026 ↗</Link>

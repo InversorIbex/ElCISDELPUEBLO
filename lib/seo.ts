@@ -15,6 +15,7 @@ export const KEYWORDS = [
   "noche electoral", "elecciones mañana", "elecciones domingo 29 noviembre", "a qué hora cierran los colegios electorales",
   "a qué hora se saben los resultados de las elecciones", "quién ha ganado las elecciones", "quién ganará las elecciones", "participación elecciones 2026",
   "mayoría absoluta 176", "escaños Congreso 2026", "hemiciclo", "D'Hondt",
+  "pactómetro elecciones 2026", "pactómetro congreso", "mayoría izquierda derecha",
   // Porra y predicción.
   "porra elecciones", "porra elecciones generales 2026", "clasificación porra elecciones", "predicción elecciones 2026", "pronóstico elecciones",
   // Herramientas de la jornada de reflexión.
