@@ -57,8 +57,10 @@ test("debate: la migración y el esquema de arranque crean las mismas tablas", (
 
 test("SEO: el debate sale de las palabras clave globales y conserva sus datos estructurados", () => {
   for (const k of ["quién ganó el debate", "debate a cuatro"]) assert.ok(!KEYWORDS.includes(k), k);
-  for (const k of ["elecciones generales 2026", "resultados elecciones generales 2026", "porra elecciones", "cuánto vale mi voto", "dónde voto", "brújula electoral", "PSOE"])
+  for (const k of ["quejas vecinales", "bache en mi calle", "farola rota"])
     assert.ok(KEYWORDS.includes(k), k);
+  for (const k of ["elecciones generales 2026", "porra elecciones", "PSOE", "quién ganó el debate"])
+    assert.ok(!KEYWORDS.includes(k), k);
   const parsed = JSON.parse(ldJson(debateEventLd));
   assert.equal(parsed["@graph"][0].performer.length, 4);
   assert.equal(parsed["@graph"][0].startDate, "2026-11-26T22:00:00+01:00");

@@ -12,6 +12,7 @@ import {
 import { PACTO_PATH } from "@/lib/pactometro";
 import { SITE_URL } from "@/lib/seo";
 import { recuentoAsPrediction, type RecuentoPublic } from "@/lib/election-night";
+import { inResultsWindow } from "@/lib/official-results";
 import styles from "./PorraHemiciclo.module.css";
 
 export function PorraHemiciclo({ headingLevel = 2, initial = null, showPageLink = true }: {
@@ -33,11 +34,12 @@ export function PorraHemiciclo({ headingLevel = 2, initial = null, showPageLink 
 
   useEffect(() => {
     let alive = true;
-    const load = () => fetch("/api/recuento", { cache: "no-store" })
+    const load = () => fetch("/api/recuento")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (alive && d) setRecuento(d as RecuentoPublic); })
       .catch(() => {});
     void load();
+    if (!inResultsWindow()) return () => { alive = false; };
     const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 60_000);
     return () => { alive = false; clearInterval(t); };
   }, []);

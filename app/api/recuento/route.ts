@@ -3,24 +3,29 @@ import { getVotePool } from "@/lib/server/vote-db";
 import { saveRecuento } from "@/lib/server/recuento";
 import { readLatestRecuento, refreshOfficialRecuento } from "@/lib/server/official-results";
 import { parseRecuento, publicRecuento } from "@/lib/election-night";
+import { inResultsWindow } from "@/lib/official-results";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const hasDb = () => /^postgres(?:ql)?:\/\//.test(process.env.VOTE_DATABASE_URL ?? "");
 let cache: { at: number; body: unknown } | null = null;
-const CACHE_MS = 10_000;
+const cacheMs = () => (inResultsWindow() ? 10_000 : 5 * 60_000);
 
 /** Recuento público. Antes de las 21:00 del 29-N no devuelve escaños ni votos. */
 export async function GET() {
   const configured = hasDb() && (process.env.RECUENTO_ADMIN_TOKEN?.length ?? 0) >= 32;
   try {
-    if (!cache || Date.now() - cache.at > CACHE_MS) {
-      await refreshOfficialRecuento().catch(() => {});
+    const live = inResultsWindow();
+    if (!cache || Date.now() - cache.at > cacheMs()) {
+      if (live) await refreshOfficialRecuento().catch(() => {});
       const payload = await readLatestRecuento();
       cache = { at: Date.now(), body: publicRecuento(payload, configured) };
     }
-    return Response.json(cache.body, { headers: { "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30" } });
+    const control = live
+      ? "public, s-maxage=30, stale-while-revalidate=60"
+      : "public, max-age=300, s-maxage=300, stale-while-revalidate=600";
+    return Response.json(cache.body, { headers: { "Cache-Control": control } });
   } catch {
     return Response.json(publicRecuento(null, configured), { headers: { "Cache-Control": "no-store" } });
   }

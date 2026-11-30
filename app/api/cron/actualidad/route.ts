@@ -6,7 +6,7 @@ import { newsWindowOpen } from "@/lib/news";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Cada 5 minutos. Después de las 20:00 no vuelve a pedir el canal. */
+/** Ya no hay cron. Después de las 20:00 no vuelve a pedir el canal. */
 export async function GET(req: Request) {
   if (!cronAuthorized(req.headers.get("authorization"))) {
     return Response.json({ error: "UNAUTHORIZED" }, { status: 401, headers: { "Cache-Control": "no-store" } });

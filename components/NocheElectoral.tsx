@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Hemicycle } from "@/components/Hemicycle";
 import { NIGHT_PATH, NIGHT_SCHEDULE, RESULTS_SOURCE, type RecuentoPublic } from "@/lib/election-night";
+import { inResultsWindow } from "@/lib/official-results";
 import { MAJORITY, PORRA_PATH, TOTAL_SEATS, isPorraOpen } from "@/lib/porra";
 import { PACTO_PATH } from "@/lib/pactometro";
 import styles from "./NocheElectoral.module.css";
@@ -24,18 +25,25 @@ export function NocheElectoral({ headingLevel = 2, full = false }: { headingLeve
   const [data, setData] = useState<RecuentoPublic | null>(null);
 
   useEffect(() => {
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    const n = Date.now();
+    setNow(n);
+    if (n >= START) return;
+    const t = setInterval(() => {
+      const next = Date.now();
+      setNow(next);
+      if (next >= START) clearInterval(t);
+    }, 1000);
     return () => clearInterval(t);
   }, []);
   useEffect(() => {
     let alive = true;
-    const load = () => fetch("/api/recuento", { cache: "no-store" })
+    const load = () => fetch("/api/recuento")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (alive && d) setData(d as RecuentoPublic); })
       .catch(() => {});
     void load();
-    const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 5_000);
+    if (!inResultsWindow()) return () => { alive = false; };
+    const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 60_000);
     return () => { alive = false; clearInterval(t); };
   }, []);
 
@@ -99,7 +107,7 @@ export function NocheElectoral({ headingLevel = 2, full = false }: { headingLeve
             <p className={styles.small}>
               <>Fuente: escrutinio provisional del <a href={RESULTS_SOURCE.url} target="_blank" rel="noopener noreferrer">{RESULTS_SOURCE.name}</a>.</>
               {data!.updatedAt && <> Actualizado a las {new Date(data!.updatedAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}.</>}
-              {" "}El fichero oficial no cambia cada segundo: lo leemos cada 10 segundos y esta página lo muestra cada 5.
+              {" "}Fuera de la noche del 29-N el escrutinio se lee una sola vez.
             </p>
             <Link className="button" href={PORRA_PATH}>¿Cuántos puntos saca tu porra? <span>↗</span></Link>
           </div>

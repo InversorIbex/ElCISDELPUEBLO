@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import Link from "next/link";
 import { PORRA_CLOSES_AT, PORRA_RANKING_PATH, cleanAlias } from "@/lib/porra";
+import { inResultsWindow } from "@/lib/official-results";
 import styles from "./PorraClasificacion.module.css";
 
 type TurnstileApi = {
@@ -64,8 +65,8 @@ export function PorraClasificacion({ code, onLoad }: { code: string | null; onLo
       .catch(() => {});
   }, []);
   useEffect(() => { void load(); }, [load]);
-  // Durante el recuento, la posición propia se refresca cada minuto.
-  const refreshing = Boolean(state && Date.now() >= Date.parse(state.rankingFrom));
+  // Solo mientras el escrutinio oficial sigue moviéndose. Después, una lectura basta.
+  const refreshing = Boolean(state && Date.now() >= Date.parse(state.rankingFrom) && inResultsWindow());
   useEffect(() => {
     if (!refreshing) return;
     const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 60_000);
