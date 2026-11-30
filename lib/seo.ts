@@ -8,7 +8,12 @@ export const ELECTION_DATE = "2026-11-29";
 export const ELECTION_NAME = "Elecciones generales 2026";
 
 export const KEYWORDS = [
-  // Noche electoral y resultados (búsquedas del 28 y 29-N; actualizadas el 2026-11-28).
+  // Después del 29-N: la calle y el gobierno (30-N).
+  "quejas vecinales", "quejas vecinales España", "quejas del barrio", "bache en mi calle", "farola rota",
+  "incidencias en la vía pública", "desperfectos del barrio", "reportar un bache",
+  "valoración del gobierno", "voto diario al gobierno", "seguimiento del programa electoral",
+  "promesas electorales cumplidas", "medidas del gobierno", "gestión del gobierno",
+  // Noche electoral y resultados (siguen buscándose después del 29-N).
   "resultados elecciones generales 2026", "resultados elecciones 29 noviembre", "resultados elecciones 29N",
   "elecciones generales 2026 en directo", "recuento elecciones en directo", "escrutinio elecciones generales",
   "última hora elecciones 29N", "elecciones generales 2026 última hora", "participación elecciones 14:00", "participación elecciones 18:00",
@@ -16,6 +21,7 @@ export const KEYWORDS = [
   "a qué hora se saben los resultados de las elecciones", "quién ha ganado las elecciones", "quién ganará las elecciones", "participación elecciones 2026",
   "mayoría absoluta 176", "escaños Congreso 2026", "hemiciclo", "D'Hondt",
   "pactómetro elecciones 2026", "pactómetro congreso", "mayoría izquierda derecha",
+  "programa electoral cumplido",
   // Porra y predicción.
   "porra elecciones", "porra elecciones generales 2026", "clasificación porra elecciones", "predicción elecciones 2026", "pronóstico elecciones",
   // Herramientas de la jornada de reflexión.
@@ -40,7 +46,7 @@ export const organizationLd: JsonLd = {
   name: SITE_NAME,
   url: abs("/"),
   logo: abs("/icon.svg"),
-  description: "Observatorio ciudadano independiente: candidaturas oficiales, simulador de escaños y sondeo voluntario de intención de voto. Sin vínculo con el CIS ni con organismos electorales.",
+  description: "Observatorio ciudadano independiente. Quejas vecinales por municipio y seguimiento del gobierno: un voto al día, las medidas y el programa. También el recuento del 29-N y el sondeo voluntario. Sin vínculo con el CIS ni con organismos electorales.",
 };
 
 export const websiteLd: JsonLd = {
@@ -49,6 +55,7 @@ export const websiteLd: JsonLd = {
   name: SITE_NAME,
   alternateName: ["La Opinión del Pueblo", "laopiniondelpueblo.eu"],
   url: abs("/"),
+  description: "Quejas de tu municipio y seguimiento del gobierno, con el recuento de las elecciones generales del 29 de noviembre de 2026.",
   inLanguage: "es-ES",
   publisher: { "@id": abs("/#organizacion") },
 };

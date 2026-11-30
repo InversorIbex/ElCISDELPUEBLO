@@ -8,15 +8,17 @@ import { KEYWORDS, SITE_NAME, SITE_URL, electionEventLd, organizationLd, website
 import { BLACKOUT_END } from "@/lib/electoral-blackout";
 import { PORRA_PATH, isPorraOpen } from "@/lib/porra";
 import { PACTO_PATH } from "@/lib/pactometro";
+import { QUEJAS_PATH } from "@/lib/calle";
+import { GOBIERNO_PATH } from "@/lib/gobierno";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: {
-    default: "Elecciones 29-N en directo: última hora y recuento oficial · El Pueblo Opina",
+    default: "Quejas de tu calle y el gobierno, día a día · El Pueblo Opina",
     template: "%s · El Pueblo Opina",
   },
   description:
-    "Jornada electoral del 29 de noviembre de 2026: última hora hasta las 20:00 y, desde las 21:00, escaños y escrutinio del Ministerio del Interior. El sondeo ciudadano es voluntario, no representativo, y no se publica hasta el cierre de los colegios.",
+    "Quejas vecinales de tu municipio y seguimiento del gobierno: un voto al día, las medidas y el programa. El recuento de las elecciones del 29-N sigue publicado. Voluntario y no representativo.",
   keywords: KEYWORDS,
   alternates: { canonical: "/", languages: { "es-ES": "/" } },
   openGraph: {
@@ -24,13 +26,13 @@ export const metadata: Metadata = {
     locale: "es_ES",
     url: "/",
     siteName: SITE_NAME,
-    title: "Elecciones 29-N en directo: última hora y recuento de escaños",
-    description: "Última hora de la jornada electoral y, desde las 21:00, el escrutinio oficial. Porra, papeleta y cuánto vale tu voto.",
+    title: "Quejas de tu calle y el gobierno, día a día",
+    description: "Desperfectos de tu municipio y seguimiento del gobierno. El recuento del 29-N sigue en la web.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Elecciones 29-N en directo · El Pueblo Opina",
-    description: "Última hora hasta las 20:00 y recuento oficial de escaños desde las 21:00. Sondeo ciudadano voluntario y no representativo.",
+    title: "Quejas de tu calle y el gobierno, día a día · El Pueblo Opina",
+    description: "Quejas vecinales y seguimiento del gobierno. Voluntario y no representativo. El recuento del 29-N sigue publicado.",
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   verification: {
@@ -45,8 +47,8 @@ export default function Layout({
 }: Readonly<{ children: React.ReactNode }>) {
   const recount = Date.now() >= BLACKOUT_END.getTime();
   const porraOpen = isPorraOpen();
-  const ctaHref = recount ? "/noche-electoral" : porraOpen ? PORRA_PATH : PACTO_PATH;
-  const ctaLabel = recount ? "Recuento en directo" : porraOpen ? "Haz tu porra" : "Pactómetro";
+  const ctaHref = recount ? QUEJAS_PATH : porraOpen ? PORRA_PATH : PACTO_PATH;
+  const ctaLabel = recount ? "Queja vecinal" : porraOpen ? "Haz tu porra" : "Pactómetro";
   return (
     <html lang="es">
       <body>
@@ -75,6 +77,8 @@ export default function Layout({
           </Link>
           <nav aria-label="Navegación principal">
             <Link href="/">Inicio</Link>
+            <Link href={QUEJAS_PATH}>Quejas</Link>
+            <Link href={GOBIERNO_PATH}>El gobierno</Link>
             <Link href="/actualidad">Última hora</Link>
             <Link href="/porra-elecciones-2026">Porra 29-N</Link>
             <Link href="/pactometro">Pactómetro</Link>
@@ -97,6 +101,12 @@ export default function Layout({
             </Link>
             <div>
               <Link href="/metodologia">Metodología y transparencia ↗</Link>
+              <p>
+                <Link href="/quejas">Quejas de tu calle ↗</Link>
+              </p>
+              <p>
+                <Link href="/gobierno">El gobierno, día a día ↗</Link>
+              </p>
               <p>
                 <Link href="/actualidad">Última hora del 29-N ↗</Link>
               </p>
