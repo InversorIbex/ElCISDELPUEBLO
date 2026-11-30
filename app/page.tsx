@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ProvinceQuickPicker } from "@/components/ProvinceQuickPicker";
 import { LiveResultsSection } from "@/components/LiveResults";
 import { TerritorySelector } from "@/components/TerritorySelector";
@@ -13,11 +14,31 @@ import { VoteWeight } from "@/components/VoteWeight";
 import { Papeleta } from "@/components/Papeleta";
 import { NocheElectoral } from "@/components/NocheElectoral";
 import { BrujulaTeaser } from "@/components/Brujula";
+import { PlazaHome } from "@/components/PlazaHome";
+
+export const metadata: Metadata = {
+  title: { absolute: "Quejas de tu calle y el gobierno, día a día · El Pueblo Opina" },
+  description: "Quejas vecinales de tu municipio y seguimiento del gobierno: un voto al día, las medidas y el programa. El recuento de las elecciones del 29-N sigue publicado. Voluntario y no representativo.",
+  keywords: ["quejas vecinales", "quejas del barrio", "bache en mi calle", "valoración del gobierno", "programa electoral cumplido", "resultados elecciones generales 2026"],
+  openGraph: {
+    type: "website",
+    url: "/",
+    title: "Quejas de tu calle y el gobierno, día a día",
+    description: "Desperfectos de tu municipio y seguimiento del gobierno. El recuento del 29-N sigue en la web.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Quejas de tu calle y el gobierno, día a día · El Pueblo Opina",
+    description: "Quejas vecinales y seguimiento del gobierno. Voluntario y no representativo.",
+  },
+};
+
 export default function Home() {
   const voteOpen = isLiveVoteConfigured();
   const recountFirst = Date.now() >= BLACKOUT_END.getTime();
   return (
     <>
+      {recountFirst && <PlazaHome />}
       {recountFirst && <NocheElectoral />}
       <Actualidad />
       {!recountFirst && <PorraHemiciclo />}
@@ -37,11 +58,15 @@ export default function Home() {
               <br />
               <em>OPINA.</em>
             </p>
-            <h1 className="hero-question">
-              ¿A quién votarías si hoy fueran
-              <br />
-              las elecciones generales del 29 de noviembre?
-            </h1>
+            {recountFirst ? (
+              <h2 className="hero-question">El 29 de noviembre ya pasó. El recuento, la porra y el pactómetro siguen en esta página.</h2>
+            ) : (
+              <h1 className="hero-question">
+                ¿A quién votarías si hoy fueran
+                <br />
+                las elecciones generales del 29 de noviembre?
+              </h1>
+            )}
             <p className="hero-copy">
               Encuesta ciudadana de las elecciones generales 2026: vota en tu
               provincia, mira los resultados en vivo y cómo quedaría el
