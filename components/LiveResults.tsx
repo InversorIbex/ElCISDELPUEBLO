@@ -10,23 +10,21 @@ import styles from "./LiveResults.module.css";
 type State = { data: Data | null; error: boolean };
 let state: State = { data: null, error: false };
 const listeners = new Set<() => void>();
-let timer: ReturnType<typeof setInterval> | null = null;
+let started = false;
 async function load() {
   try {
-    const r = await fetch("/api/resultados-en-vivo", { cache: "no-store" });
+    const r = await fetch("/api/resultados-en-vivo");
     if (!r.ok) throw new Error(String(r.status));
     state = { data: (await r.json()) as Data, error: false };
   } catch { state = { ...state, error: true }; }
   listeners.forEach((l) => l());
 }
+/** Una lectura al abrir la página. Tras votar, el propio navegador pide el dato otra vez. */
 export function refreshLiveResults() { void load(); }
 function subscribe(l: () => void) {
   listeners.add(l);
-  if (!timer) {
-    void load();
-    timer = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 10_000);
-  }
-  return () => { listeners.delete(l); if (!listeners.size && timer) { clearInterval(timer); timer = null; } };
+  if (!started) { started = true; void load(); }
+  return () => { listeners.delete(l); };
 }
 const empty: State = { data: null, error: false };
 export function useLiveResults(): State {

@@ -49,12 +49,6 @@ export function PorraTodos() {
     const t = setTimeout(() => void load(), query ? 300 : 0);
     return () => clearTimeout(t);
   }, [load, query]);
-  useEffect(() => {
-    const t = setInterval(() => {
-      if (document.visibilityState === "visible" && rows.length <= 50) void load();
-    }, 60_000);
-    return () => clearInterval(t);
-  }, [load, rows.length]);
 
   async function more() {
     setLoadingMore(true);

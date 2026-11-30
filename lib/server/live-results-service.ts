@@ -6,7 +6,7 @@ import { getVotePool } from "./vote-db.ts";
 export const resultsMinCount = () => Math.max(1, Number.parseInt(process.env.RESULTS_MIN_COUNT ?? "1", 10) || 1);
 
 let cache: { at: number; value: LiveResults } | null = null;
-const CACHE_MS = 5000;
+const CACHE_MS = 5 * 60_000;
 export function invalidateLiveResults() { cache = null; }
 
 export async function getLiveResults(): Promise<LiveResults> {

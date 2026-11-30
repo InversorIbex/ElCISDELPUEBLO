@@ -59,8 +59,10 @@ export function DebatePoll({ headingLevel = 2, showPageLink = true }: { headingL
       .then((r) => (r.ok ? r.json() : null))
       .then((s) => { if (alive) setStatus(s ? { enabled: Boolean(s.enabled), siteKey: s.siteKey } : { enabled: false }); })
       .catch(() => { if (alive) setStatus({ enabled: false }); });
-    const timer = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 15_000);
-    return () => { alive = false; clearInterval(timer); };
+    const timer = Date.now() <= DEBATE_VOTE_CLOSES_AT.getTime()
+      ? setInterval(() => { if (document.visibilityState === "visible") void load(); }, 60_000)
+      : null;
+    return () => { alive = false; if (timer) clearInterval(timer); };
   }, []);
 
   const open = data ? data.open : Date.now() <= DEBATE_VOTE_CLOSES_AT.getTime();

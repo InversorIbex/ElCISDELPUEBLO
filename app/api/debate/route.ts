@@ -13,7 +13,7 @@ const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =
   Response.json(body, { status, headers: { "Cache-Control": "no-store", ...extra } });
 
 let cache: { at: number; body: unknown } | null = null;
-const CACHE_MS = 5000;
+const cacheMs = () => (isDebateVoteOpen() ? 15_000 : 5 * 60_000);
 
 /** Porcentajes de la votación del debate. Nunca devuelve el número de votos. */
 export async function GET() {
@@ -23,12 +23,13 @@ export async function GET() {
       const empty = debatePercentages({});
       return json({ debateId: DEBATE_ID, enabled, open: isDebateVoteOpen(), blackout: inPollBlackout(), closesAt: DEBATE_VOTE_CLOSES_AT.toISOString(), ...empty });
     }
-    if (!cache || Date.now() - cache.at > CACHE_MS) {
+    if (!cache || Date.now() - cache.at > cacheMs()) {
       cache = { at: Date.now(), body: { ...(await readDebateShares(getVotePool())), enabled } };
     }
-    return Response.json(cache.body, {
-      headers: { "Cache-Control": "public, s-maxage=10, stale-while-revalidate=20" },
-    });
+    const control = isDebateVoteOpen()
+      ? "public, s-maxage=30, stale-while-revalidate=60"
+      : "public, max-age=300, s-maxage=300, stale-while-revalidate=600";
+    return Response.json(cache.body, { headers: { "Cache-Control": control } });
   } catch {
     return json({ error: "RESULTS_UNAVAILABLE" }, 503);
   }
