@@ -37,13 +37,12 @@ test("ninguna pantalla usa APIs de geolocalización ni almacena opiniones", () =
 });
 test("los avisos y la no indexación acompañan la consulta", () => {
   const layout = readFileSync("app/layout.tsx", "utf8").replace(/\s+/g, " ");
-  assert.match(layout, /index: false/);
+  assert.match(layout, /index: true/);
+  assert.doesNotMatch(layout, /quien-gano-el-debate|Porra 29-N|Pactómetro|Encuesta 2026/);
   assert.match(
     layout,
     /no constituyen una muestra estadísticamente representativa/,
   );
-  assert.match(
-    readFileSync("app/page.tsx", "utf8"),
-    /SONDEO ABIERTO DE INTERNAUTAS — MUESTRA NO REPRESENTATIVA/,
-  );
+  assert.match(readFileSync("app/page.tsx", "utf8"), /QuejasCalle/);
+  assert.doesNotMatch(readFileSync("app/page.tsx", "utf8"), /SONDEO ABIERTO|NocheElectoral|DebatePoll/);
 });

@@ -8,32 +8,9 @@ export const ELECTION_DATE = "2026-11-29";
 export const ELECTION_NAME = "Elecciones generales 2026";
 
 export const KEYWORDS = [
-  // Después del 29-N: la calle y el gobierno (30-N).
   "quejas vecinales", "quejas vecinales España", "quejas del barrio", "bache en mi calle", "farola rota",
   "incidencias en la vía pública", "desperfectos del barrio", "reportar un bache",
-  "valoración del gobierno", "voto diario al gobierno", "seguimiento del programa electoral",
-  "promesas electorales cumplidas", "medidas del gobierno", "gestión del gobierno",
-  // Noche electoral y resultados (siguen buscándose después del 29-N).
-  "resultados elecciones generales 2026", "resultados elecciones 29 noviembre", "resultados elecciones 29N",
-  "elecciones generales 2026 en directo", "recuento elecciones en directo", "escrutinio elecciones generales",
-  "última hora elecciones 29N", "elecciones generales 2026 última hora", "participación elecciones 14:00", "participación elecciones 18:00",
-  "noche electoral", "elecciones mañana", "elecciones domingo 29 noviembre", "a qué hora cierran los colegios electorales",
-  "a qué hora se saben los resultados de las elecciones", "quién ha ganado las elecciones", "quién ganará las elecciones", "participación elecciones 2026",
-  "mayoría absoluta 176", "escaños Congreso 2026", "hemiciclo", "D'Hondt",
-  "pactómetro elecciones 2026", "pactómetro congreso", "mayoría izquierda derecha",
-  "programa electoral cumplido",
-  // Porra y predicción.
-  "porra elecciones", "porra elecciones generales 2026", "clasificación porra elecciones", "predicción elecciones 2026", "pronóstico elecciones",
-  // Herramientas de la jornada de reflexión.
-  "jornada de reflexión", "dónde voto", "mi colegio electoral", "horario colegios electorales",
-  "qué documento necesito para votar", "mi papeleta", "candidaturas por provincia", "listas electorales",
-  "cuánto vale mi voto", "habitantes por escaño", "valor del voto por provincia",
-  "brújula electoral", "test político", "a quién votar",
-  // Base.
-  "elecciones generales 2026", "elecciones 29 noviembre 2026", "encuesta elecciones generales", "sondeo elecciones 2026",
-  "intención de voto", "candidaturas Congreso 2026", "partidos políticos 2026", "resultados por provincia",
-  "circunscripciones", "PP", "PSOE", "Vox", "Frente Amplio", "Podemos", "SALF", "Compromís",
-  "Pedro Sánchez", "Alberto Núñez Feijóo", "Santiago Abascal", "Ada Colau",
+  "quejas del municipio", "acera rota", "basura en la calle",
 ];
 
 export const abs = (path = "/") => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
@@ -46,7 +23,7 @@ export const organizationLd: JsonLd = {
   name: SITE_NAME,
   url: abs("/"),
   logo: abs("/icon.svg"),
-  description: "Observatorio ciudadano independiente. Quejas vecinales por municipio y seguimiento del gobierno: un voto al día, las medidas y el programa. También el recuento del 29-N y el sondeo voluntario. Sin vínculo con el CIS ni con organismos electorales.",
+  description: "Quejas vecinales por municipio. Un desperfecto de la calle —bache, farola, basura, acera— publicado por quien quiera contarlo. No es un parte del ayuntamiento.",
 };
 
 export const websiteLd: JsonLd = {
@@ -55,7 +32,7 @@ export const websiteLd: JsonLd = {
   name: SITE_NAME,
   alternateName: ["La Opinión del Pueblo", "laopiniondelpueblo.eu"],
   url: abs("/"),
-  description: "Quejas de tu municipio y seguimiento del gobierno, con el recuento de las elecciones generales del 29 de noviembre de 2026.",
+  description: "Quejas vecinales de tu municipio: bache, farola, basura o acera. Voluntario y no es un parte oficial del ayuntamiento.",
   inLanguage: "es-ES",
   publisher: { "@id": abs("/#organizacion") },
 };

@@ -1,6 +1,4 @@
 import type { MetadataRoute } from "next";
-import { communities, communityPath, provinces, provincePath } from "@/lib/territories";
-import { NATIONAL_PARTIES, partyPath } from "@/lib/parties";
 import { SITE_URL } from "@/lib/seo";
 
 /**
@@ -25,24 +23,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/", 1, "hourly", { live: true, images: ["/opengraph-image"] }),
     page("/quejas", 1, "hourly", { reviewed: PLAZA }),
     page("/gobierno", 1, "daily", { reviewed: PLAZA }),
-    page("/noche-electoral", 1, "hourly", { live: true }),
-    page("/actualidad", 0.95, "hourly", { live: true }),
-    page("/porra-elecciones-2026", 0.95, "hourly", { live: true, images: ["/api/porra-imagen"] }),
-    page("/porra-elecciones-2026/clasificacion", 0.9, "hourly", { live: true }),
-    page("/pactometro", 0.95, "hourly", { live: true }),
-    page("/mi-papeleta", 0.95, "daily"),
-    page("/cuanto-vale-mi-voto", 0.9, "daily"),
-    page("/brujula-electoral", 0.9, "daily"),
-    page("/partidos", 0.85, "daily"),
-    ...NATIONAL_PARTIES.map((p) => page(partyPath(p), 0.8, "daily")),
-    ...provinces.map((p) => page(provincePath(p), 0.8, "daily")),
-    page("/candidaturas", 0.8),
-    page("/encuesta-elecciones-generales-2026", 0.75, "daily"),
-    page("/resultados", 0.75, "daily"),
-    page("/participar", 0.7, "daily"),
-    page("/simulador", 0.7),
-    ...communities.map((c) => page(communityPath(c), 0.6)),
-    page("/quien-gano-el-debate", 0.5, "weekly", { images: ["/debate/og-debate.jpg"] }),
-    ...["/mapa", "/espana", "/metodologia", "/fuentes", "/ayuda", "/preguntas"].map((p) => page(p, 0.5)),
+    ...["/privacidad", "/ayuda", "/contacto", "/aviso-legal"].map((p) => page(p, 0.3)),
   ];
 }
